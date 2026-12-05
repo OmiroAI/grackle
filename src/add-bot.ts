@@ -323,7 +323,7 @@ const owner = await primaryOwner(slackBotToken);
 // grackle may already run the app of a bot being replaced, and would lose events to add-bot's listening.
 const memberId =
   owner && (await yes(`Are you ${owner.name} (${owner.id})?`, false)) ? owner.id : await askMemberId(slackAppToken, nameOf, !replacing);
-const allowedUsers = (await yes(`Let only you talk to ${name} for now?`, false)) ? [memberId] : [];
+const allowedUsers = (await yes(`Let only you and bots talk to ${name} for now?`, false)) ? [memberId] : [];
 const listen = await yes(`Let ${name} read along in channels and group DMs and decide when to speak up?`, false);
 
 step(3, `Set up ${name} in the Grok Bot app`);

@@ -109,12 +109,12 @@ export function shouldForward(bot: Bot, msg: SlackMessage, kind: Payload["kind"]
   if (msg.edited) return false;
   // A message someone wrote has no subtype, or one of these.
   if (msg.subtype && !["bot_message", "file_share", "thread_broadcast"].includes(msg.subtype)) return false;
-  // Another bot gets an answer only when it @mentions this one. Its other messages never start
-  // a run, which keeps bots, the other relayed Grok Bots included, from talking to each other.
-  if (msg.bot_id && (!bot.allowBots || kind !== "mention")) return false;
-  const sender = msg.user ?? msg.bot_id;
-  if (!sender) return false;
-  return bot.allowedUsers.length === 0 || bot.allowedUsers.includes(sender);
+  // Another bot gets an answer when it @mentions this one and allowBots is on, so bots needn't be
+  // listed in allowedUsers. Its other messages never start a run, so bots don't answer each
+  // other's every message.
+  if (msg.bot_id) return bot.allowBots && kind === "mention";
+  if (!msg.user) return false;
+  return bot.allowedUsers.length === 0 || bot.allowedUsers.includes(msg.user);
 }
 
 export async function relay(

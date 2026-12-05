@@ -10,11 +10,11 @@ export type Bot = {
   slackClientSecret?: string;
   webhookUrl: string;
   webhookKey: string;
-  /** Slack user IDs allowed to talk to this bot. Empty means everyone in the workspace. */
+  /** Member IDs of the people allowed to talk to this bot. Empty means everyone in the workspace. */
   allowedUsers: string[];
   /** Read along in its channels and group DMs and decide when to speak up, not only when mentioned. */
   listen: boolean;
-  /** Answer other bots that @mention it. */
+  /** Answer other bots that @mention it, whether or not allowedUsers lists them. */
   allowBots: boolean;
 };
 

@@ -124,16 +124,18 @@ Two more questions. The capital letter in `(y/N)` is what pressing Enter answers
 yes:
 
 ```
-  › Let only you talk to Qi for now? (y/N)
+  › Let only you and bots talk to Qi for now? (y/N)
   › Let Qi read along in channels and group DMs and decide when to speak
     up? (y/N)
 ```
 
-- **Let only you talk to Qi.** `y` is the safe start. Qi then answers only you, and ignores
-  everyone else, other bots included. With `n`, anyone who can message Qi can start a run on
-  your Grok account. That includes guests and people from other companies in shared channels.
-  You can change this later with `allowedUsers` in `bots.json`. That setting is a whitelist of
-  member IDs, and grackle picks up a change without a restart (see
+- **Let only you and bots talk to Qi.** With `y`, Qi answers you and any bot that @mentions it,
+  and ignores other people's messages. Someone left out can still reach Qi through a bot, such
+  as a Slack workflow, so for a bot only you can reach, also set `"allowBots": false`. With `n`,
+  anyone who can message Qi can start a run on your Grok account. That includes guests and
+  people from other companies in shared channels. You can change this later in `bots.json`:
+  `allowedUsers` lists the member IDs of the people Qi answers, and `"allowBots": false` stops
+  it answering bots. grackle picks up a change without a restart (see
   [Configuration](../README.md#configuration)).
 - **Read along.** With `y`, Qi follows the conversation in channels and group DMs it's in, and
   speaks up when it has something useful to add. With `n`, it only answers when someone

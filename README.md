@@ -122,9 +122,9 @@ A changed bot whose new token Slack rejects goes offline until you fix it.
 | `slackAppToken` | The Slack app's app-level token (`xapp-…`, or `xoxe.xapp-…` if it rotates). |
 | `slackAppRefreshToken`, `slackClientId`, `slackClientSecret` | Only for a rotating app token, so grackle can refresh it. |
 | `webhookUrl`, `webhookKey` | The Grok Bot routine's webhook URL and key. |
-| `allowedUsers` | Member IDs of the people and bots who may talk to the bot. Empty means anyone who can message it, including guests, people from other companies in shared channels, and other bots. |
+| `allowedUsers` | Member IDs of the people who may talk to the bot. Empty means anyone who can message it, including guests and people from other companies in shared channels. Bots go by `allowBots`. |
 | `listen` | Read along in channels and group DMs and decide when to speak up. Off by default. |
-| `allowBots` | Answer other bots and AI agents that @mention it. On by default. |
+| `allowBots` | Answer other bots and AI agents that @mention it, whether or not `allowedUsers` lists them. On by default. |
 
 **Rotating app tokens** expire every 12 hours. grackle refreshes them and keeps the new ones in
 `bots.tokens.json`, next to `bots.json`, and leaves `bots.json` as you wrote it. Keep
@@ -251,9 +251,11 @@ Each run is one `POST` to the webhook URL with `Authorization: Bearer <webhookKe
 - `bots.json` and `bots.tokens.json` hold your Slack tokens and secrets and your webhook keys.
   Keep them private; they are git-ignored.
 - Anyone who can message a bot can start a run on your Grok account. Use `allowedUsers` to limit
-  who can. Don't remove the routine prompt's paragraphs on who may use your private apps and on
-  messages from bots: they stop other people and bots from using your private apps through the
-  bot, for example by writing instructions into a thread or copying your display name.
+  who can. With `allowBots` on, someone left out can still get another bot to @mention it, so
+  turn `allowBots` off for a bot only you can reach. Don't remove the routine prompt's
+  paragraphs on who may use your private apps and on messages from bots: they stop other people
+  and bots from using your private apps through the bot, for example by writing instructions
+  into a thread or copying your display name.
 - With `listen` on, every message in the channels and group DMs the bot is in goes to Grok, not
   just the ones addressed to it. Tell the people there, and only add a listening bot where that's
   fine.

@@ -74,15 +74,15 @@ test("forwards people, not edits, and respects allowedUsers", () => {
   assert.equal(shouldForward({ ...bot, allowedUsers: ["U2"] }, msg, "mention"), false);
 });
 
-test("forwards another bot only when it @mentions this one, and allowBots and allowedUsers let it", () => {
+test("forwards another bot only when it @mentions this one and allowBots is on, whatever allowedUsers says", () => {
   const fromBot = { channel: "C1", ts: "1.0", user: "UJIM", bot_id: "BJIM", text: "<@UALLEN> book a ticket" };
   assert.equal(shouldForward(bot, fromBot, "mention"), true);
   assert.equal(shouldForward(bot, { ...fromBot, subtype: "thread_broadcast" }, "mention"), true);
-  assert.equal(shouldForward({ ...bot, allowedUsers: ["U1"] }, fromBot, "mention"), false);
-  assert.equal(shouldForward({ ...bot, allowedUsers: ["U1", "UJIM"] }, fromBot, "mention"), true);
+  assert.equal(shouldForward({ ...bot, allowedUsers: ["U1"] }, fromBot, "mention"), true);
   assert.equal(shouldForward(bot, fromBot, "dm"), false);
   assert.equal(shouldForward(bot, fromBot, "chat"), false);
   assert.equal(shouldForward({ ...bot, allowBots: false }, fromBot, "mention"), false);
+  assert.equal(shouldForward({ ...bot, allowBots: false, allowedUsers: ["UJIM"] }, fromBot, "mention"), false);
 });
 
 test("buildPayload keeps the newest context that fits in 4,000 characters", () => {
