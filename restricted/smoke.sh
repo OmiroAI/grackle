@@ -8,7 +8,7 @@ cat > "$d/.env" <<'FIXTURE'
 SLACK_APP_ID='ATEST'
 SLACK_APP_TOKEN='xapp-test'
 SLACK_BOT_TOKEN='xoxb-test'
-GROK_WEBHOOK_URL='https://grok.com/fixture'
+GROK_WEBHOOK_URL='https://api2.cursor.sh/automations/webhook/00000000-0000-5000-8000-000000000001'
 GROK_WEBHOOK_KEY='fixture'
 FIXTURE
 docker run --network none --rm --read-only --tmpfs /tmp --tmpfs /state:uid=1000 \

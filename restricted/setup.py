@@ -13,6 +13,11 @@ from urllib.parse import urlsplit
 
 
 def webhook(value):
+    if re.fullmatch(
+        r"https://api2\.cursor\.sh/automations/webhook/"
+        r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", value
+    ):
+        return True
     u = urlsplit(value)
     return (
         u.scheme == "https"
@@ -31,7 +36,7 @@ FIELDS = [
     ("SLACK_BOT_TOKEN", "Install the Slack app, then OAuth & Permissions → "
      "Bot User OAuth Token (xoxb-).", lambda x: x.startswith("xoxb-") and len(x) > 5),
     ("GROK_WEBHOOK_URL", "Existing personal Grok Bot → Routines → your webhook routine "
-     "→ Webhook → POST to / URL. Use the Grok URL, never the Slack reply URL.", webhook),
+     "→ Webhook → POST to / URL. Use the full Grok URL, including api2.cursor.sh/automations/webhook/ when shown.", webhook),
     ("GROK_WEBHOOK_KEY", "Same routine → Webhook → Key. Copy only the raw key, "
      "without the word Bearer.", lambda x: x.lower() != "bearer"),
 ]

@@ -48,7 +48,7 @@ plaintext and remains readable by the deployment user, Docker and root.
 | SLACK_APP_ID | Slack app → Basic Information → App ID |
 | SLACK_APP_TOKEN | Basic Information → App-Level Tokens → Generate Token with only connections:write (static xapp token) |
 | SLACK_BOT_TOKEN | OAuth & Permissions → Bot User OAuth Token (xoxb) after installation |
-| GROK_WEBHOOK_URL | Grok routine → Webhook → POST to or URL, HTTPS on grok.com or x.ai domains |
+| GROK_WEBHOOK_URL | Grok routine → Webhook → POST to or URL, copy the full HTTPS address, including `https://api2.cursor.sh/automations/webhook/<uuid>` when shown |
 | GROK_WEBHOOK_KEY | Same routine → Webhook → Key, without the Bearer prefix |
 
 Run `docker compose exec -T bridge cat /tmp/alive`. Expect `connected`.

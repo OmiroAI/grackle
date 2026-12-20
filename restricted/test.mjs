@@ -67,3 +67,12 @@ test('future peer needs all identifiers and a recent human turn',()=>{
   assert.ok(claim('1781123456.000005',f,now,check()));
   assert.ok(claim('1781123456.000006',f,now,data));
 });
+test('allow the native Cursor routine URL only on its exact host and path',()=>{
+  const good='https://api2.cursor.sh/automations/webhook/00000000-0000-5000-8000-000000000001';
+  const parse=url=>config(profile,{...values,GROK_WEBHOOK_URL:url}).bot.webhookUrl;
+  assert.equal(parse(good),good);
+  for(const bad of [good.replace('https:', 'http:'),good.replace('api2.', 'api.'),
+    good.replace('.sh/', '.sh.example.org/'),good.replace('.sh/', '.sh:8888/'),
+    good.replace('automations','other'),good+'?key=test',good+'#fragment',good+'/extra',
+    good.slice(0,-1),good.replace('api2.', 'test@api2.')]) assert.throws(()=>parse(bad));
+});

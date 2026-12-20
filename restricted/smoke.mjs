@@ -13,7 +13,7 @@ WebClient.prototype.apiCall=async function(method) {
   return {ok:true,team_id:profile.team,user_id:'USYNTH',bot_id:'BSYNTH'};
 };
 global.fetch=async (url,opts)=>{
-  assert.equal(url,'https://grok.com/fixture');
+  assert.equal(url,'https://api2.cursor.sh/automations/webhook/00000000-0000-5000-8000-000000000001');
   assert.deepEqual(JSON.parse(opts.body),{kind:'mention',from_bot:false,thread_ts:ts,text:'synthetic'});
   posts++;
   return new Response('',{status:200});

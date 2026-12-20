@@ -8,9 +8,11 @@ export function config(profile, secrets) {
     if (typeof value !== 'string' || !value || /\s/.test(value)) throw Error('secret');
     return value;
   };
-  const url = new URL(get('GROK_WEBHOOK_URL'));
+  const raw = get('GROK_WEBHOOK_URL');
+  const cursorRoutine = /^https:\/\/api2\.cursor\.sh\/automations\/webhook\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(raw);
+  const url = new URL(raw);
   if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hash ||
-      !/(^|\.)(grok\.com|x\.ai)$/.test(url.hostname) || url.pathname === '/') throw Error('origin');
+      (!cursorRoutine && !/(^|\.)(grok\.com|x\.ai)$/.test(url.hostname)) || url.pathname === '/') throw Error('origin');
   const appId = get('SLACK_APP_ID');
   const appToken = get('SLACK_APP_TOKEN');
   if (!/^A[A-Z0-9]+$/.test(appId) || !appToken.startsWith('xapp-') ||
