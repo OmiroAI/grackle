@@ -2,3 +2,8 @@ node_modules/
 bots.json
 bots.tokens.json*
 .DS_Store
+
+restricted/access/
+restricted/state/
+restricted/pilot.json
+.env*

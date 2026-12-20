@@ -3,3 +3,8 @@ bots.json
 bots.tokens.json
 config
 .git
+
+restricted/access
+restricted/state
+restricted/pilot.json
+.env*

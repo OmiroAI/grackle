@@ -1,0 +1,25 @@
+services:
+  bridge:
+    image: grackle-restricted:local
+    pull_policy: never
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    pids_limit: 80
+    mem_limit: 256m
+    cpus: 0.5
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./pilot.json:/app/restricted/pilot.json:ro
+      - ./access:/access:ro
+      - ./state:/state
+    healthcheck:
+      test: ["CMD", "node", "-e", "const f=require('node:fs');process.exit(['standby','connected'].includes(f.readFileSync('/tmp/alive','utf8').trim())&&Date.now()-f.statSync('/tmp/alive').mtimeMs<90000?0:1)"]
+      interval: 30s
+      retries: 3
+      timeout: 5s

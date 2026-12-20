@@ -1,0 +1,20 @@
+display_information:
+  name: Grok Pilot
+  description: A mention-only personal Grok Bot for one Slack channel.
+features:
+  bot_user:
+    display_name: Grok Pilot
+    always_online: false
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read
+      - incoming-webhook
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_mention
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false
+  app_level_token_rotation_enabled: false

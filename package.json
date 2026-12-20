@@ -12,7 +12,7 @@
   "scripts": {
     "start": "node src/cli.ts",
     "add-bot": "node src/add-bot.ts",
-    "test": "node --test 'test/*.test.ts'",
+    "test": "node --test 'test/*.test.ts' restricted/test.mjs",
     "typecheck": "tsc"
   },
   "dependencies": {

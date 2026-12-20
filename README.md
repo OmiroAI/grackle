@@ -18,6 +18,8 @@
 grackle works with the Grok Bot you already have on a personal plan, through the bot's webhook
 routines.
 
+For one approved sender in a single channel, see the [restricted Socket Mode setup](restricted/README.md). It uses a separate entry point and requires an explicit mention on every turn.
+
 - **A teammate, not a tool.** Each bot is its own Slack app: @mention it, DM it, invite it to
   channels.
 - **It knows the conversation.** Every message reaches the bot with its thread or DM around it.
