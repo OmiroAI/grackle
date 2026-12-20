@@ -53,7 +53,8 @@ plaintext and remains readable by the deployment user, Docker and root.
 
 Run `docker compose exec -T bridge cat /tmp/alive`. Expect `connected`.
 A missing credentials file starts the container in `standby`. Re-run setup
-to rotate credentials. Declining immediate activation still saves the file
+to rotate credentials. Run `./setup.py --resume` to keep the three saved
+Slack settings and replace only the Grok webhook URL and key. Declining immediate activation still saves the file
 for the next start. Use `docker compose stop bridge` to stop new requests.
 Pause the routine and revoke its Slack webhook separately to stop replies.
 

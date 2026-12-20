@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Create a dedicated restricted bridge configuration from a private terminal."""
 
+import argparse
 import getpass
 import os
 from pathlib import Path
@@ -42,7 +43,26 @@ FIELDS = [
 ]
 
 
+def saved_slack(dest):
+    if dest.is_symlink() or not dest.is_file():
+        sys.exit("No saved settings. Finish the original setup and choose n at activation.")
+    stat = dest.stat()
+    if stat.st_uid != os.getuid() or stat.st_mode & 0o077:
+        sys.exit("Expected owner-only settings.")
+    lines = dest.read_bytes().splitlines(keepends=True)
+    if len(lines) != len(FIELDS) or any(
+        not line.startswith((key + "='").encode()) or not line.endswith(b"'\n")
+        for line, (key, _, _) in zip(lines, FIELDS)
+    ):
+        sys.exit("Unexpected file layout. Nothing changed.")
+    return lines[:3], (stat.st_ino, stat.st_mtime_ns)
+
+
 def configure():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--resume", action="store_true",
+                        help="Preserve saved Slack entries and replace only the Grok URL and key.")
+    args = parser.parse_args()
     if not sys.stdin.isatty() or not sys.stderr.isatty():
         sys.exit("Use a private interactive terminal. For SSH, use ssh -t.")
     warnings.simplefilter("error", getpass.GetPassWarning)
@@ -58,17 +78,24 @@ def configure():
         folder.mkdir(exist_ok=True)
         folder.chmod(0o700)
     dest = Path("access/.env")
-    if dest.exists() and input("Replace all five existing settings? Type REPLACE: ") != "REPLACE":
+    if args.resume:
+        slack, original = saved_slack(dest)
+        print("Keeping all three Slack settings. Enter the real Grok URL and raw key.")
+    elif dest.exists() and input("Replace all five existing settings? Type REPLACE: ") != "REPLACE":
         return
-    print("Open https://api.slack.com/apps and select your dedicated app.")
+    if not args.resume:
+        print("Open https://api.slack.com/apps and select your dedicated app.")
     print("The Slack incoming webhook belongs in Grok's masked secret card only.")
     lines = []
-    for key, hint, validate in FIELDS:
+    for key, hint, validate in (FIELDS[3:] if args.resume else FIELDS):
         print("\n" + hint)
         while True:
             value = getpass.getpass(key + " (hidden): ")
             if not value:
                 sys.exit("Cancelled. No settings saved.")
+            if value in ("https://grok.com/placeholder", "placeholder"):
+                print("Enter the actual routine value.")
+                continue
             try:
                 if re.fullmatch(r"[!-~]+", value) and "'" not in value and validate(value):
                     break
@@ -76,9 +103,15 @@ def configure():
                 pass
             print("Unexpected format. Check the field and try again, or press Enter to cancel.")
         lines.append(f"{key}='{value}'\n")
-    with tempfile.NamedTemporaryFile(mode="w", dir=dest.parent, delete=False) as f:
+    if args.resume:
+        stat = dest.stat()
+        if (stat.st_ino, stat.st_mtime_ns) != original:
+            sys.exit("Settings changed while entering values. Nothing saved.")
+    with tempfile.NamedTemporaryFile(mode="wb", dir=dest.parent, delete=False) as f:
         try:
-            f.writelines(lines)
+            if args.resume:
+                f.writelines(slack)
+            f.write("".join(lines).encode())
             f.flush()
             os.fsync(f.fileno())
             os.replace(f.name, dest)
